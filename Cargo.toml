@@ -3,6 +3,19 @@ name = "cmdproto"
 version = "0.1.0"
 edition = "2021"
 description = "Protobuf message definitions for WebSocket-based applications"
+documentation = "https://docs.rs/cmdproto"
+license = "MIT"
+readme = "README.md"
+keywords = ["protobuf", "websocket", "protocol", "prost"]
+categories = ["encoding", "network-programming"]
+include = [
+    "Cargo.toml",
+    "README.md",
+    "LICENSE",
+    "build.rs",
+    "src/**/*.rs",
+    "proto/**/*.proto",
+]
 
 [dependencies]
 prost = "0.14"
@@ -11,3 +24,4 @@ thiserror = "2"
 
 [build-dependencies]
 prost-build = "0.14"
+protobuf-src = "2"
