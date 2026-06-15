@@ -1,0 +1,12 @@
+syntax = "proto3";
+package cmdproto;
+
+// WebSocket 消息信封，所有消息统一走这个结构
+// cmd  : 决定如何解析 payload
+// seq  : 序列号，用于 request/response 配对（服务端 response 回传相同 seq）
+// payload : 内层消息序列化后的 bytes
+message Packet {
+    uint32 cmd     = 1;
+    uint32 seq     = 2;
+    bytes  payload = 3;
+}

@@ -1,0 +1,13 @@
+[package]
+name = "cmdproto"
+version = "0.1.0"
+edition = "2021"
+description = "Protobuf message definitions for WebSocket-based applications"
+
+[dependencies]
+prost = "0.14"
+bytes = "1"
+thiserror = "2"
+
+[build-dependencies]
+prost-build = "0.14"

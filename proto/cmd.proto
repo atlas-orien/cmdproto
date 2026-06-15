@@ -1,0 +1,11 @@
+syntax = "proto3";
+package cmdproto;
+
+// 所有 cmd 编号统一在这里注册
+// 命名规则: CMD_XXXX，值即为 cmd 数字
+// tos = to server (client → server)
+// toc = to client (server → client)
+enum Cmd {
+    CMD_UNKNOWN  = 0;
+    CMD_1001     = 1001;  // 登录
+}
