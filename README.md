@@ -13,15 +13,14 @@ The crate exposes generated protobuf types, command IDs, and small encode/decode
 use cmdproto::{decode_packet_tos, decode_payload, encode_tos, Cmd, M1001Tos};
 
 let req = M1001Tos {
-    username: "alice".into(),
-    password: "secret".into(),
+    token: "jwt-token".into(),
 };
 
 let bytes = encode_tos(Cmd::Cmd1001 as u32, 1, &req)?;
 let packet = decode_packet_tos(&bytes)?;
 let decoded: M1001Tos = decode_payload(&packet.payload)?;
 
-assert_eq!(decoded.username, "alice");
+assert_eq!(decoded.token, "jwt-token");
 # Ok::<(), cmdproto::Error>(())
 ```
 

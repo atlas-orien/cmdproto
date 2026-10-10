@@ -13,9 +13,10 @@ message PacketTos {
 
 // server → client 消息信封
 // error_code : 错误码，0 表示成功
+// payload    : 成功时可选携带内层消息；错误时通常为空
 message PacketToc {
     uint32 cmd        = 1;
     uint32 seq        = 2;
     uint32 error_code = 3;
-    bytes  payload    = 4;
+    optional bytes payload = 4;
 }

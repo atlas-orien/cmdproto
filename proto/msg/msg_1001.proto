@@ -5,13 +5,8 @@ package cmdproto.msg;
 
 // client → server
 message M1001Tos {
-    string username = 1;
-    string password = 2;
+    string token = 1;
 }
 
 // server → client
-message M1001Toc {
-    int32  code    = 1;  // 0 = 成功
-    string token   = 2;
-    string message = 3;
-}
+message M1001Toc {}

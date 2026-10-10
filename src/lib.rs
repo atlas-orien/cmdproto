@@ -30,7 +30,18 @@ pub fn encode_toc<T: Message>(cmd: u32, seq: u32, error_code: u32, msg: &T) -> R
         cmd,
         seq,
         error_code,
-        payload: msg.encode_to_vec(),
+        payload: Some(msg.encode_to_vec()),
+    };
+    Ok(packet.encode_to_vec())
+}
+
+/// 将不带内层 payload 的 server → client Packet bytes 打包出来。
+pub fn encode_toc_empty(cmd: u32, seq: u32, error_code: u32) -> Result<Vec<u8>> {
+    let packet = PacketToc {
+        cmd,
+        seq,
+        error_code,
+        payload: None,
     };
     Ok(packet.encode_to_vec())
 }
@@ -57,8 +68,7 @@ mod tests {
     #[test]
     fn roundtrip_1001() {
         let req = M1001Tos {
-            username: "alice".into(),
-            password: "secret".into(),
+            token: "jwt-token".into(),
         };
         let bytes = encode_tos(Cmd::Cmd1001 as u32, 1, &req).unwrap();
 
@@ -67,27 +77,31 @@ mod tests {
         assert_eq!(packet.seq, 1);
 
         let decoded: M1001Tos = decode_payload(&packet.payload).unwrap();
-        assert_eq!(decoded.username, "alice");
-        assert_eq!(decoded.password, "secret");
+        assert_eq!(decoded.token, "jwt-token");
     }
 
     #[test]
     fn roundtrip_1001_toc() {
-        let resp = M1001Toc {
-            code: 0,
-            token: "token".into(),
-            message: "ok".into(),
-        };
-        let bytes = encode_toc(Cmd::Cmd1001 as u32, 1, 7, &resp).unwrap();
+        let resp = M1001Toc {};
+        let bytes = encode_toc(Cmd::Cmd1001 as u32, 1, 0, &resp).unwrap();
 
         let packet = decode_packet_toc(&bytes).unwrap();
         assert_eq!(packet.cmd, 1001);
         assert_eq!(packet.seq, 1);
-        assert_eq!(packet.error_code, 7);
+        assert_eq!(packet.error_code, 0);
 
-        let decoded: M1001Toc = decode_payload(&packet.payload).unwrap();
-        assert_eq!(decoded.code, 0);
-        assert_eq!(decoded.token, "token");
-        assert_eq!(decoded.message, "ok");
+        let decoded: M1001Toc = decode_payload(packet.payload.as_deref().unwrap()).unwrap();
+        assert_eq!(decoded, M1001Toc {});
+    }
+
+    #[test]
+    fn roundtrip_toc_without_payload() {
+        let bytes = encode_toc_empty(Cmd::Cmd1001 as u32, 1, 401).unwrap();
+
+        let packet = decode_packet_toc(&bytes).unwrap();
+        assert_eq!(packet.cmd, 1001);
+        assert_eq!(packet.seq, 1);
+        assert_eq!(packet.error_code, 401);
+        assert!(packet.payload.is_none());
     }
 }
